@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politický deník</title>
+<style>
+:root{--bg:#fbfcfd;--ink:#14213d;--mute:#5b6478;--line:#cfd5e0;--red:#b3122f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--ink:#e8ecf4;--mute:#a3acbf;--line:#334058;--red:#ff6b81;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111827;--ink:#e8ecf4;--mute:#a3acbf;--line:#334058;--red:#ff6b81;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 'Libre Franklin',Arial,sans-serif}
+.wrap{max-width:70rem;margin:auto;padding:1rem 1.2rem 3rem}
+a{color:inherit;text-decoration:none}a:hover{color:var(--red)}
+.logo{font:700 clamp(2rem,6vw,2.8rem)/1.2 Literata,Georgia,serif}.logo span{color:var(--red)}
+.meta{font-size:.82rem;color:var(--mute);margin:.5rem 0 0}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;padding:.6rem 0;border-bottom:2px solid var(--red)}
+nav a{color:var(--red)}nav a[aria-current]{color:var(--ink);font-weight:600}
+h1{font:400 clamp(2.6rem,11vw,7rem)/1.1 Literata,Georgia,serif;text-align:center;margin:1rem 0}
+main{display:grid;grid-template-columns:repeat(6,1fr);gap:1.8rem 1.2rem}
+article{grid-column:span 2}article.velky{grid-column:span 3}article.cely{grid-column:1/-1;max-width:44rem;margin:auto}
+.foto{display:block;aspect-ratio:4/3;width:100%;object-fit:cover;background:var(--line)}
+h2{font:700 1.15rem/1.3 Literata,Georgia,serif;margin:.2rem 0}.velky h2,.cely h2{font-size:1.6rem}
+p{margin:.4rem 0}
+@media(max-width:40rem){article,article.velky{grid-column:1/-1}}
+[hidden]{display:none!important}
+.box{grid-column:1/-1;border-block:3px double var(--ink);padding:1.2rem 0;text-align:center}
+.ceny{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center}
+.ceny div{border:1px solid var(--line);padding:1rem 1.5rem}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--mute);padding:.5rem .8rem}
+button{cursor:pointer;border-color:var(--red)}button:hover{background:var(--red);color:var(--bg)}
+form{grid-column:1/-1;display:grid;gap:.8rem;max-width:44rem;width:100%;margin:auto}
+label{display:grid;gap:.2rem}label.volba{display:flex;gap:.5rem;align-items:center}
+:root,:root:not([data-theme="light"]),:root[data-theme="light"]{--bg:#111827;--ink:#e8ecf4;--mute:#a3acbf;--line:#334058;--red:#ff6b81;color-scheme:dark}
+body{background:#111827;color:#e8ecf4}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><a class="logo" href="#start">Politický <span>deník</span></a><nav id="menu"><a href="#start">Hlavní stránka</a><a href="#domaci">Domácí</a><a href="#komentare">Komentáře</a><a href="#predplatne">Předplatné</a></nav></header>
+<h1 id="nadpis">Politika</h1>
+<main id="obsah"></main>
+<footer class="meta" id="paticka"></footer>
+</div>
+<script>
+// ===== 1. VYPLŇTE =====
+const PROVOZOVATEL="Adam Roll";
+const EMAIL="adam.roll@politicky-denik.cz";
+const PREDPLATNE=true; // false skryje Předplatné (platby zatím nefungují)
+
+// ===== 2. ČLÁNKY (nejnovější nahoru) =====
+// Zkopírujte vzor mezi závorky [ ] a odstraňte lomítka. Za každým článkem je čárka.
+// U placeného článku nechte text prázdný: vše v tomto souboru si může přečíst kdokoli.
+const clanky=[
+// {id:"prvni",rubrika:"domaci",titulek:"Titulek",datum:"1. ledna 2027",foto:"foto.jpg",perex:"Úvod.",text:["První odstavec.","Druhý odstavec."],zamek:false},
+];
+
+// ===== dál nic neměňte =====
+const rubriky={start:"Hlavní stránka",domaci:"Domácí",komentare:"Komentáře"};
+if(PREDPLATNE)rubriky.predplatne="Předplatné";
+const el=(t,x="",c="")=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+const odkaz=(x,h)=>{const a=el("a",x);a.href="#"+h;return a};
+function zobraz(){
+  const h=location.hash.slice(1),c=clanky.find(x=>x.id===h),r=c?c.rubrika:(rubriky[h]?h:"start");
+  const menu=document.getElementById("menu"),main=document.getElementById("obsah"),n=document.getElementById("nadpis");
+  menu.textContent=main.textContent="";
+  for(const k in rubriky){const a=odkaz(rubriky[k],k);if(k===r)a.setAttribute("aria-current","page");menu.append(a)}
+  n.textContent=r==="start"?"Politika":rubriky[r];n.hidden=!!c;
+  if(r==="predplatne"){const b=el("div","","box");b.append(el("h2","Předplatné pro vás chystáme"),el("p","Pracujeme na něm, abychom vám mohli nabídnout ještě víc. Děkujeme za trpělivost a přízeň."));main.append(b);return}
+  const vyber=c?[c]:clanky.filter(x=>r==="start"||x.rubrika===r);
+  if(!vyber.length)main.append(el("p","První články připravujeme.","box"));
+  vyber.forEach((x,i)=>{
+    const a=el("article","",c?"cely":i<2?"velky":""),t=el("h2");
+    if(x.foto){const f=el("img","","foto");f.src=x.foto;f.alt=x.titulek;a.append(f)}
+    t.append(odkaz(x.titulek,x.id));
+    a.append(el("p",rubriky[x.rubrika]+", "+x.datum,"meta"),t,el("p",x.perex));
+    if(c){(x.zamek?["Celý článek bude dostupný předplatitelům."]:x.text).forEach(o=>a.append(el("p",o)));a.append(odkaz("Zpět na přehled","start"))}
+    main.append(a);
+  });
+}
+document.getElementById("paticka").textContent="Provozovatel: "+PROVOZOVATEL+". Opravy a kontakt: "+EMAIL;
+addEventListener("hashchange",()=>{zobraz();scrollTo(0,0)});zobraz();
+</script>
+</body>
+</html>
